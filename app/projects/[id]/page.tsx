@@ -1,18 +1,144 @@
 'use client';
 
+/*
+|--------------------------------------------------------------------------
+| HOOKS REACT
+|--------------------------------------------------------------------------
+|
+| useState :
+| gestion des états.
+|
+| useEffect :
+| chargement automatique.
+|
+*/
+
 import { useState, useEffect } from 'react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { AppLayout } from '@/components/layout/AppLayout';
-import { projectsApi, tasksApi, commentsApi } from '@/lib/api';
-import type { Project, Task, Comment } from '@/types';
-import { StatusBadge, RoleBadge, ViewToggle,Avatar } from '@/components/ui/custom-components';
-import { TaskModal } from '@/components/modals/TaskModal';
-import { TaskAIModal } from '@/components/modals/TaskAIModal';
-import { ProjectModal } from '@/components/modals/ProjectModal';
+
+/*
+|--------------------------------------------------------------------------
+| ROUTER NEXT.JS
+|--------------------------------------------------------------------------
+|
+| useParams :
+| récupère l'id dans l'URL.
+|
+| useRouter :
+| navigation.
+|
+| useSearchParams :
+| lecture paramètres URL.
+|
+*/
+
+import {
+  useParams,
+  useRouter,
+  useSearchParams
+} from 'next/navigation';
+
+/*
+|--------------------------------------------------------------------------
+| LAYOUT PRINCIPAL
+|--------------------------------------------------------------------------
+*/
+
+import { AppLayout }
+from '@/components/layout/AppLayout';
+
+/*
+|--------------------------------------------------------------------------
+| API BACKEND
+|--------------------------------------------------------------------------
+|
+| projectsApi
+| tasksApi
+| commentsApi
+|
+*/
+
+import {
+  projectsApi,
+  tasksApi,
+  commentsApi
+} from '@/lib/api';
+
+/*
+|--------------------------------------------------------------------------
+| TYPES
+|--------------------------------------------------------------------------
+*/
+
+import type {
+  Project,
+  Task,
+  Comment
+} from '@/types';
+
+/*
+|--------------------------------------------------------------------------
+| COMPOSANTS UI
+|--------------------------------------------------------------------------
+|
+| StatusBadge
+| RoleBadge
+| ViewToggle
+| Avatar
+|
+*/
+
+import {
+  StatusBadge,
+  RoleBadge,
+  ViewToggle,
+  Avatar
+}
+from '@/components/ui/custom-components';
+
+/*
+|--------------------------------------------------------------------------
+| MODALES
+|--------------------------------------------------------------------------
+|
+| ProjectModal
+| TaskModal
+| TaskAIModal
+|
+*/
+
+import {
+  TaskModal
+}
+from '@/components/modals/TaskModal';
+
+import {
+  TaskAIModal
+}
+from '@/components/modals/TaskAIModal';
+
+import {
+  ProjectModal
+}
+from '@/components/modals/ProjectModal';
 
 
 
-// Task Card with expandable comments
+/*
+|--------------------------------------------------------------------------
+| CARTE DÉTAIL D'UNE TÂCHE
+|--------------------------------------------------------------------------
+|
+| Affiche :
+|
+| - titre
+| - description
+| - statut
+| - échéance
+| - assignés
+| - commentaires
+|
+*/
+
 function TaskDetailCard({
   projectId,
   project,
@@ -33,6 +159,19 @@ function TaskDetailCard({
   const [newComment, setNewComment] = useState('');
   const [loadingComments, setLoadingComments] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+
+
+/*
+|--------------------------------------------------------------------------
+| CHARGEMENT COMMENTAIRES
+|--------------------------------------------------------------------------
+|
+| API :
+|
+| GET
+| /projects/{id}/tasks/{id}/comments
+|
+*/
 
   const loadComments = async () => {
     if (comments.length > 0) return;
@@ -62,7 +201,17 @@ function TaskDetailCard({
 
     setExpanded(!expanded);
   };
-
+/*
+|--------------------------------------------------------------------------
+| AJOUT COMMENTAIRE
+|--------------------------------------------------------------------------
+|
+| API :
+|
+| POST
+| /comments
+|
+*/
   const handleSubmitComment = async (
     e: React.FormEvent
   ) => {
@@ -102,7 +251,20 @@ function TaskDetailCard({
               <h3 className="text-lg font-semibold text-foreground">
                 {task.title}
               </h3>
-
+              {/*
+              |--------------------------------------------------------------------------
+              | COMPOSANT UTILISÉ
+              |--------------------------------------------------------------------------
+              |
+              | <StatusBadge />
+              |
+              | Affiche :
+              |
+              | TODO
+              | IN_PROGRESS
+              | DONE
+              |
+              */}
               <StatusBadge status={task.status} />
             </div>
 
@@ -322,6 +484,17 @@ function TaskDetailCard({
                   key={comment.id}
                   className="flex gap-3"
                 >
+                 { /*
+                  |--------------------------------------------------------------------------
+                  | COMPOSANT UTILISÉ
+                  |--------------------------------------------------------------------------
+                  |
+                  | <Avatar />
+                  |
+                  | Affiche l'auteur
+                  | du commentaire.
+                  |
+                  */}
                   <Avatar
                     user={comment.author}
                     size="sm"
@@ -384,17 +557,50 @@ function TaskDetailCard({
     </div>
   );
 }
+/*
+|--------------------------------------------------------------------------
+| PAGE DÉTAIL PROJET
+|--------------------------------------------------------------------------
+|
+| URL :
+|
+| /projects/[id]
+|
+*/
 
 export default function ProjectDetailPage() {
+  /*
+  |--------------------------------------------------------------------------
+  | PROGRESSION
+  |--------------------------------------------------------------------------
+  */
   const [progress, setProgress] = useState(0);
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
   const projectId = params.id as string;
-
+  /*
+  |--------------------------------------------------------------------------
+  | PROJET
+  |--------------------------------------------------------------------------
+  */
   const [project, setProject] = useState<Project | null>(null);
+  /*
+  |--------------------------------------------------------------------------
+  | TÂCHES
+  |--------------------------------------------------------------------------
+  */
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+  /*
+  |--------------------------------------------------------------------------
+  | VUE
+  |--------------------------------------------------------------------------
+  |
+  | liste
+  | kanban
+  |
+  */
   const [view, setView] = useState<'liste' | 'kanban'>('liste');
   const [showEditProjectModal, setShowEditProjectModal] = useState(false);
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
@@ -402,11 +608,30 @@ export default function ProjectDetailPage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-
+/*
+|--------------------------------------------------------------------------
+| CHARGEMENT PROJET
+|--------------------------------------------------------------------------
+|
+| Appelé au chargement
+| de la page.
+|
+*/
   useEffect(() => {
     loadProjectData();
   }, [projectId]);
 
+  /*
+  |--------------------------------------------------------------------------
+  | CHARGEMENT GLOBAL
+  |--------------------------------------------------------------------------
+  |
+  | Récupère :
+  |
+  | - projet
+  | - tâches
+  |
+  */
   const loadProjectData = async () => {
     try {
       console.log("LOAD PROJECT DATA");
@@ -427,6 +652,16 @@ export default function ProjectDetailPage() {
         (task: any) => task.status === "DONE"
       ).length;
 
+      /*
+    |--------------------------------------------------------------------------
+    | CALCUL PROGRESSION
+    |--------------------------------------------------------------------------
+    |
+    | tâches terminées
+    | /
+    | tâches totales
+    |
+    */
       const progress =
         tasks.length > 0
           ? Math.round((completedTasks / tasks.length) * 100)
@@ -441,6 +676,17 @@ export default function ProjectDetailPage() {
     }
   };
 
+
+  /*
+  |--------------------------------------------------------------------------
+  | CRÉATION TÂCHE
+  |--------------------------------------------------------------------------
+  |
+  | Appelé depuis :
+  |
+  | <TaskModal mode="create" />
+  |
+  */
 const handleCreateTask = async (data: {
   titre: string;
   description: string;
@@ -490,6 +736,16 @@ console.log(
 };
 
 
+/*
+|--------------------------------------------------------------------------
+| MODIFICATION TÂCHE
+|--------------------------------------------------------------------------
+|
+| Appelé depuis :
+|
+| <TaskModal mode="edit" />
+|
+*/
 
 const handleUpdateTask = async (data: {
   titre: string;
@@ -540,6 +796,17 @@ const handleUpdateTask = async (data: {
     setTasks([...tasks, ...newTasks]);
     setShowAITaskModal(false);
   };
+
+  /*
+  |--------------------------------------------------------------------------
+  | FILTRAGE
+  |--------------------------------------------------------------------------
+  |
+  | Recherche texte
+  | +
+  | filtre statut
+  |
+  */
 
   const filteredTasks = tasks.filter((task: any) => {
 
@@ -671,7 +938,11 @@ const handleUpdateTask = async (data: {
 
   </div>
 
-    {/* Contributors */}
+    /*
+    |--------------------------------------------------------------------------
+    | CONTRIBUTEURS
+    |--------------------------------------------------------------------------
+    */
     <div
       className="
         bg-[#F3F4F6]
@@ -765,6 +1036,12 @@ const handleUpdateTask = async (data: {
           ) : (
             <div className="space-y-4">
               {filteredTasks.map((task) => (
+
+                /*
+                |--------------------------------------------------------------------------
+                | CARTE TÂCHE
+                |--------------------------------------------------------------------------
+                */
               <TaskDetailCard
                 key={task.id}
                 projectId={projectId}
@@ -818,7 +1095,11 @@ const handleUpdateTask = async (data: {
             </div>
           )}
         </div>
-      {/* Edit Project Modal */}
+      /*
+      |--------------------------------------------------------------------------
+      | MODIFICATION PROJET
+      |--------------------------------------------------------------------------
+      */
       <ProjectModal
         isOpen={showEditProjectModal}
         onClose={() => setShowEditProjectModal(false)}
@@ -838,7 +1119,11 @@ const handleUpdateTask = async (data: {
         initialData={project}
       />
 
-      {/* Create Task Modal */}
+      /*
+      |--------------------------------------------------------------------------
+      | CRÉATION TÂCHE
+      |--------------------------------------------------------------------------
+      */
       <TaskModal
         isOpen={showCreateTaskModal}
         onClose={() => setShowCreateTaskModal(false)}
@@ -847,7 +1132,11 @@ const handleUpdateTask = async (data: {
         projectId={projectId}
       />
 
-      {/* Edit Task Modal */}
+      /*
+      |--------------------------------------------------------------------------
+      | MODIFICATION TÂCHE
+      |--------------------------------------------------------------------------
+      */
       {editingTask && (
         <TaskModal
           isOpen={true}
@@ -859,7 +1148,11 @@ const handleUpdateTask = async (data: {
         />
       )}
 
-      {/* AI Task Modal */}
+      /*
+      |--------------------------------------------------------------------------
+      | GÉNÉRATION IA
+      |--------------------------------------------------------------------------
+      */
       <TaskAIModal
         isOpen={showAITaskModal}
         onClose={() => setShowAITaskModal(false)}
