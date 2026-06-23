@@ -938,11 +938,11 @@ const handleUpdateTask = async (data: {
 
   </div>
 
-    /*
+    {/*
     |--------------------------------------------------------------------------
     | CONTRIBUTEURS
     |--------------------------------------------------------------------------
-    */
+    */}
     <div
       className="
         bg-[#F3F4F6]
@@ -1095,11 +1095,11 @@ const handleUpdateTask = async (data: {
             </div>
           )}
         </div>
-      /*
+      {/*
       |--------------------------------------------------------------------------
       | MODIFICATION PROJET
       |--------------------------------------------------------------------------
-      */
+      */}
       <ProjectModal
         isOpen={showEditProjectModal}
         onClose={() => setShowEditProjectModal(false)}
@@ -1119,11 +1119,11 @@ const handleUpdateTask = async (data: {
         initialData={project}
       />
 
-      /*
+      {/*
       |--------------------------------------------------------------------------
       | CRÉATION TÂCHE
       |--------------------------------------------------------------------------
-      */
+      */}
       <TaskModal
         isOpen={showCreateTaskModal}
         onClose={() => setShowCreateTaskModal(false)}
@@ -1132,11 +1132,11 @@ const handleUpdateTask = async (data: {
         projectId={projectId}
       />
 
-      /*
+      {/*
       |--------------------------------------------------------------------------
       | MODIFICATION TÂCHE
       |--------------------------------------------------------------------------
-      */
+      */}
       {editingTask && (
         <TaskModal
           isOpen={true}
@@ -1148,11 +1148,11 @@ const handleUpdateTask = async (data: {
         />
       )}
 
-      /*
+      {/*
       |--------------------------------------------------------------------------
       | GÉNÉRATION IA
       |--------------------------------------------------------------------------
-      */
+      */}
       <TaskAIModal
         isOpen={showAITaskModal}
         onClose={() => setShowAITaskModal(false)}
